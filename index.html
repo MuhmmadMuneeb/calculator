@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator UI (HTML + CSS Only)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e0f13;
+      --panel: #151823;
+      --key: #202538;
+      --key-hover: #262c42;
+      --op: #2a4bff;
+      --op-hover: #3a59ff;
+      --accent: #ffb800;
+      --text: #e9edf1;
+      --muted: #9aa3b2;
+      --shadow-1: 0 10px 20px rgba(0,0,0,.25);
+      --shadow-2: 0 20px 40px rgba(0,0,0,.35);
+      --radius-2xl: 22px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fb;
+        --panel: #ffffff;
+        --key: #eef1f7;
+        --key-hover: #e3e8f3;
+        --op: #2a4bff;
+        --op-hover: #3a59ff;
+        --accent: #f59e0b;
+        --text: #0f172a;
+        --muted: #5b6473;
+      }
+      body {
+        background: radial-gradient(1200px 600px at 20% -10%, #e6ebff 0%, transparent 60%),
+                    radial-gradient(1000px 600px at 110% 10%, #ffe9d1 0%, transparent 50%), var(--bg);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at -10% -10%, #1a1f33 0%, transparent 60%),
+                  radial-gradient(1000px 600px at 110% 0%, #2a1a33 0%, transparent 50%), var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    /* Calculator Shell */
+    .calc {
+      width: min(380px, 92vw);
+      background: var(--panel);
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-1), var(--shadow-2);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    /* Display */
+    .display {
+      padding: 22px 24px 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 60%);
+    }
+    .expr {
+      min-height: 28px;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: .4px;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .result {
+      margin-top: 6px;
+      font-weight: 700;
+      font-size: clamp(28px, 7vw, 44px);
+      line-height: 1.15;
+      text-align: right;
+    }
+
+    /* Keypad */
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 16px;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.1) 40%);
+    }
+
+    button.key {
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--key);
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.25);
+      cursor: pointer;
+      transition: transform .04s ease, background .15s ease, box-shadow .15s ease;
+      user-select: none;
+    }
+    button.key:hover { background: var(--key-hover); }
+    button.key:active { transform: translateY(1px); }
+    button.key:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
+
+    .key.op { background: linear-gradient(180deg, var(--op), var(--op-hover)); color: #fff; }
+    .key.op:hover { filter: brightness(1.05); }
+
+    .key.accent { background: linear-gradient(180deg, var(--accent), #ffcc4d); color: #111; }
+
+    .key.span-2 { grid-column: span 2; }
+
+    /* Footer Note */
+    .note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 16px 18px;
+    }
+
+    /* Make tap targets larger on small screens */
+    @media (max-width: 400px) {
+      button.key { padding: 18px 0; }
+      .keys { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="calc" role="application" aria-label="Calculator UI (no JavaScript)">
+    <section class="display" aria-live="polite">
+      <div class="expr" aria-label="Expression preview"></div>
+      <div class="result" aria-label="Result">0</div>
+    </section>
+
+    <section class="keys" aria-label="Keypad">
+      <!-- Row 1 -->
+      <button class="key" aria-label="Clear">AC</button>
+      <button class="key" aria-label="Plus Minus">Del</button>
+      <button class="key" aria-label="Percent">%</button>
+      <button class="key op" aria-label="Divide">/</button>
+
+      <!-- Row 2 -->
+      <button class="key">7</button>
+      <button class="key">8</button>
+      <button class="key">9</button>
+      <button class="key op" aria-label="Multiply">*</button>
+
+      <!-- Row 3 -->
+      <button class="key">4</button>
+      <button class="key">5</button>
+      <button class="key">6</button>
+      <button class="key op" aria-label="Minus">-</button>
+
+      <!-- Row 4 -->
+      <button class="key">1</button>
+      <button class="key">2</button>
+      <button class="key">3</button>
+      <button class="key op" aria-label="Plus">+</button>
+
+      <!-- Row 5 -->
+      <button class="key span-2">0</button>
+      <button class="key">.</button>
+      <button class="key accent" aria-label="Equals">=</button>
+    </section>
+
+    <p class="note">This is the <strong>HTML + CSS</strong> UI only. Add JavaScript to make it work.</p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
